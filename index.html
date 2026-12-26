@@ -11,9 +11,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>html,body{margin:0;height:100%;background:#0b4f5c}iframe{display:block;border:0;width:100%;height:100%}</style>
+<script>
+addEventListener('message', e => {
+  if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
+  const frame = document.querySelector('iframe').contentWindow;
+  let w = e.source;
+  while (w && w !== frame && w !== w.parent) w = w.parent;
+  if (w !== frame) return;
+  if ('mpSet' in e.data) localStorage.setItem('mp', e.data.mpSet);
+  if (e.data.mpGet) e.source.postMessage({ mp: localStorage.getItem('mp') || '' }, e.origin);
+});
+</script>
 </head>
 <body>
-<!-- Replace the src below with your web app link ending in /exec -->
 <iframe credentialless src="https://script.google.com/macros/s/AKfycbzz39pYwXF5V4XHMGwFaTdmhg2rv1TiNmIsZnVg4SJ_kQRt02fI3r9v_igMG-4kfeGhtA/exec" title="Mediplus"></iframe>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
